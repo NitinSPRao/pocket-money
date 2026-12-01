@@ -214,15 +214,19 @@ impl PlaidClient {
                 cursor: if next_cursor.is_empty() { None } else { Some(&next_cursor) },
             };
 
-            let page = self.client
+            let resp = self.client
                 .post(format!("{}/transactions/sync", self.base_url))
                 .json(&self.req(body))
                 .send()
                 .await
-                .context("Plaid transactions/sync request failed")?
-                .json::<TransactionsSyncPage>()
-                .await
-                .context("Failed to parse transactions/sync response")?;
+                .context("Plaid transactions/sync request failed")?;
+
+            let status = resp.status();
+            let text = resp.text().await.context("Failed to read transactions/sync body")?;
+            tracing::debug!("transactions/sync status={} body={}", status, text);
+
+            let page = serde_json::from_str::<TransactionsSyncPage>(&text)
+                .with_context(|| format!("Failed to parse transactions/sync response: {}", text))?;
 
             has_more = page.has_more;
             next_cursor = page.next_cursor;
