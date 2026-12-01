@@ -11,6 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Pocket Money",
   description: "Personal budget tracker",
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({

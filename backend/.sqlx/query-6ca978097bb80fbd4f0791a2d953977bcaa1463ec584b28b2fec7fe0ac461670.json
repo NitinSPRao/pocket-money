@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO plaid_items (item_id, access_token, institution_name)\n        VALUES ($1, $2, $3)\n        ON CONFLICT (item_id) DO UPDATE\n          SET access_token = EXCLUDED.access_token,\n              institution_name = EXCLUDED.institution_name\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6ca978097bb80fbd4f0791a2d953977bcaa1463ec584b28b2fec7fe0ac461670"
+}

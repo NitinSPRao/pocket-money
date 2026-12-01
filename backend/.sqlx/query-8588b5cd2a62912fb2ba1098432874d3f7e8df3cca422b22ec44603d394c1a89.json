@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name\n        FROM accounts a\n        JOIN plaid_items p ON a.item_id = p.item_id\n        ORDER BY a.created_at ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "subtype",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "mask",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "institution_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "8588b5cd2a62912fb2ba1098432874d3f7e8df3cca422b22ec44603d394c1a89"
+}

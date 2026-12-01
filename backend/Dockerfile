@@ -3,6 +3,8 @@ FROM rust:1.85-slim AS builder
 
 WORKDIR /app
 
+ENV SQLX_OFFLINE=true
+
 # Cache dependencies separately from source
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo "fn main() {}" > src/main.rs
@@ -11,6 +13,7 @@ RUN rm src/main.rs
 
 # Build real binary
 COPY src ./src
+COPY .sqlx ./.sqlx
 RUN touch src/main.rs && cargo build --release
 
 # Stage 2: Runtime

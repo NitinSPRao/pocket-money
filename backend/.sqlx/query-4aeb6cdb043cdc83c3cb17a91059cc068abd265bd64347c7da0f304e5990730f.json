@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE plaid_items SET transactions_cursor = $1 WHERE item_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4aeb6cdb043cdc83c3cb17a91059cc068abd265bd64347c7da0f304e5990730f"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                INSERT INTO transactions (transaction_id, account_id, amount, date, name, category, pending)\n                VALUES ($1, $2, $3, $4, $5, $6, $7)\n                ON CONFLICT (transaction_id) DO UPDATE\n                  SET account_id = EXCLUDED.account_id,\n                      amount     = EXCLUDED.amount,\n                      date       = EXCLUDED.date,\n                      name       = EXCLUDED.name,\n                      category   = EXCLUDED.category,\n                      pending    = EXCLUDED.pending\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Numeric",
+        "Date",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3725e090c665565c7d39a4013749ae2023531b826f4e53c173c0d2c892b2e77e"
+}
