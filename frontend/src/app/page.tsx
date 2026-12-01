@@ -3,8 +3,12 @@
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import AccountsList from "@/components/AccountsList";
+import BudgetList from "@/components/BudgetList";
+import NetWorthCard from "@/components/NetWorthCard";
 import PlaidLink from "@/components/PlaidLink";
+import SpendingChart from "@/components/SpendingChart";
 import TransactionsList from "@/components/TransactionsList";
+import TrendChart from "@/components/TrendChart";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
@@ -58,6 +62,17 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Dashboard section */}
+      {hasAccounts && (
+        <div className="w-full max-w-lg flex flex-col gap-3">
+          <h2 className="text-sm font-medium text-text-secondary uppercase tracking-widest">Overview</h2>
+          <NetWorthCard syncKey={refreshKey} />
+          <SpendingChart syncKey={refreshKey} />
+          <TrendChart syncKey={refreshKey} />
+          <BudgetList syncKey={refreshKey} />
+        </div>
+      )}
 
       {/* Transactions section */}
       {hasAccounts && (

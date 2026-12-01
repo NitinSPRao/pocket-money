@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            b.category,\n            b.monthly_limit,\n            COALESCE(\n                SUM(CASE WHEN t.amount > 0 AND t.pending = false\n                    AND EXTRACT(YEAR FROM t.date) = $1\n                    AND EXTRACT(MONTH FROM t.date) = $2\n                    THEN t.amount ELSE 0 END),\n                0\n            ) AS spent\n        FROM budget_limits b\n        LEFT JOIN transactions t ON COALESCE(t.category, 'Other') = b.category\n        GROUP BY b.category, b.monthly_limit\n        ORDER BY b.category ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "monthly_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 2,
+        "name": "spent",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Numeric",
+        "Numeric"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "f4344099189fd3815353f96409793828155682fd631c2b8fa18eb66cfc06b454"
+}

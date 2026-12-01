@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO budget_limits (category, monthly_limit)\n            VALUES ($1, $2)\n            ON CONFLICT (category) DO UPDATE SET monthly_limit = EXCLUDED.monthly_limit\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4b37b5398094601f17cad34114c8cac0add63cf2aabba4182243647675f31295"
+}

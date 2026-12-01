@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM budget_limits WHERE category = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5d5915d567f9f09391eb8b5bf0073ba24d3750ec83139bc737e853ca8d0f9a74"
+}
