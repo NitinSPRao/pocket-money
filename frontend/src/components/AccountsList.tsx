@@ -71,7 +71,7 @@ function AccountGroup({
                 </p>
               </div>
               <span className="text-sm tabular-nums text-text-primary">
-                {a.balance_current != null ? fmt(a.balance_current) : "—"}
+                {a.balance_current != null ? fmt(parseFloat(String(a.balance_current))) : "—"}
               </span>
             </div>
           ))}
@@ -110,7 +110,7 @@ export default function AccountsList({ refreshKey, onEmpty, onHasAccounts }: Acc
 
   if (accounts.length === 0) return null;
 
-  const bal = (a: Account) => a.balance_current ?? 0;
+  const bal = (a: Account) => parseFloat(String(a.balance_current ?? 0)) || 0;
 
   const checking = accounts.filter((a) => a.type === "depository" && a.subtype === "checking");
   const savings = accounts.filter((a) => a.type === "depository" && a.subtype === "savings");
