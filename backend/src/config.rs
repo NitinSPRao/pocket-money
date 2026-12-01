@@ -10,6 +10,7 @@ pub struct Config {
     pub plaid_env: String,
     pub port: u16,
     pub cors_origin: Option<String>,
+    pub api_secret: String,
 }
 
 impl Config {
@@ -35,6 +36,7 @@ impl Config {
             plaid_env: std::env::var("PLAID_ENV").unwrap_or_else(|_| "sandbox".to_string()),
             port,
             cors_origin: std::env::var("CORS_ORIGIN").ok(),
+            api_secret: require_env("API_SECRET")?,
         })
     }
 }

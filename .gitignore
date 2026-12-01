@@ -1,3 +1,6 @@
+# Credentials - NEVER commit these
+google-oauth-credentials.json
+
 # Environment files - NEVER commit these
 .env
 .env.local

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const API_URL = "/api/proxy";
 
 const COLORS = ["#CCFF00", "#A8D400", "#84AA00", "#608000", "#3C5600", "#182C00", "#9A9A92"];
 

@@ -10,7 +10,7 @@ import SpendingChart from "@/components/SpendingChart";
 import TransactionsList from "@/components/TransactionsList";
 import TrendChart from "@/components/TrendChart";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const API_URL = "/api/proxy";
 
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);

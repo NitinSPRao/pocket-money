@@ -7,7 +7,9 @@ mod sync;
 
 use anyhow::Context;
 use axum::{
+    extract::State,
     http::{Method, StatusCode},
+    middleware::Next,
     response::Json,
     routing::{get, post},
     Router,
@@ -80,8 +82,7 @@ async fn main() -> anyhow::Result<()> {
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE, Method::OPTIONS])
         .allow_headers(Any);
 
-    let app = Router::new()
-        .route("/health", get(routes::health::health))
+    let protected = Router::new()
         .route("/plaid/link-token", post(routes::plaid::create_link_token))
         .route("/plaid/exchange-token", post(routes::plaid::exchange_token))
         .route("/accounts", get(routes::accounts::list_accounts))
@@ -93,6 +94,11 @@ async fn main() -> anyhow::Result<()> {
         .route("/spending/budgets", post(routes::spending::set_budget))
         .route("/transactions", get(routes::transactions::list_transactions))
         .route("/transactions/sync", post(routes::transactions::sync_transactions))
+        .route_layer(axum::middleware::from_fn_with_state(state.clone(), validate_api_secret));
+
+    let app = Router::new()
+        .route("/health", get(routes::health::health))
+        .merge(protected)
         .fallback(not_found)
         .layer(TraceLayer::new_for_http())
         .layer(cors)
@@ -105,6 +111,23 @@ async fn main() -> anyhow::Result<()> {
     axum::serve(listener, app).await?;
 
     Ok(())
+}
+
+async fn validate_api_secret(
+    State(state): State<AppState>,
+    request: axum::extract::Request,
+    next: Next,
+) -> Result<axum::response::Response, (StatusCode, Json<Value>)> {
+    let secret = request
+        .headers()
+        .get("X-API-Secret")
+        .and_then(|v| v.to_str().ok());
+
+    if secret != Some(state.config.api_secret.as_str()) {
+        return Err((StatusCode::UNAUTHORIZED, Json(json!({ "error": "unauthorized" }))));
+    }
+
+    Ok(next.run(request).await)
 }
 
 async fn not_found() -> (StatusCode, Json<Value>) {

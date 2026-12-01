@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePlaidLink, PlaidLinkOnSuccess } from "react-plaid-link";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const API_URL = "/api/proxy";
 
 interface PlaidLinkProps {
   onSuccess: () => void;
