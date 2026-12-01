@@ -72,6 +72,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/plaid/link-token", post(routes::plaid::create_link_token))
         .route("/plaid/exchange-token", post(routes::plaid::exchange_token))
         .route("/accounts", get(routes::accounts::list_accounts))
+        .route("/transactions", get(routes::transactions::list_transactions))
+        .route("/transactions/sync", post(routes::transactions::sync_transactions))
         .fallback(not_found)
         .layer(TraceLayer::new_for_http())
         .layer(cors)

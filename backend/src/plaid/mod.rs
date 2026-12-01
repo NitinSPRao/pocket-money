@@ -53,6 +53,37 @@ pub struct Institution {
     pub name: String,
 }
 
+#[derive(Deserialize, Serialize, Clone)]
+pub struct PlaidTransaction {
+    pub transaction_id: String,
+    pub account_id: String,
+    pub amount: f64,
+    pub date: String,
+    pub name: String,
+    pub personal_finance_category: Option<PersonalFinanceCategory>,
+    pub category: Option<Vec<String>>,
+    pub pending: bool,
+}
+
+#[derive(Deserialize, Serialize, Clone)]
+pub struct PersonalFinanceCategory {
+    pub primary: String,
+}
+
+#[derive(Deserialize)]
+pub struct RemovedTransaction {
+    pub transaction_id: String,
+}
+
+#[derive(Deserialize)]
+pub struct TransactionsSyncPage {
+    pub added: Vec<PlaidTransaction>,
+    pub modified: Vec<PlaidTransaction>,
+    pub removed: Vec<RemovedTransaction>,
+    pub next_cursor: String,
+    pub has_more: bool,
+}
+
 #[derive(Deserialize)]
 struct ItemResponse {
     pub item: ItemDetail,
@@ -151,6 +182,50 @@ impl PlaidClient {
 
         let parsed = res.json::<AccountsResponse>().await.context("Failed to parse accounts response")?;
         Ok(parsed.accounts)
+    }
+
+    pub async fn transactions_sync(
+        &self,
+        access_token: &str,
+        cursor: Option<&str>,
+    ) -> Result<(Vec<PlaidTransaction>, Vec<PlaidTransaction>, Vec<RemovedTransaction>, String)> {
+        #[derive(Serialize)]
+        struct Body<'a> {
+            access_token: &'a str,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            cursor: Option<&'a str>,
+        }
+
+        let mut all_added: Vec<PlaidTransaction> = Vec::new();
+        let mut all_modified: Vec<PlaidTransaction> = Vec::new();
+        let mut all_removed: Vec<RemovedTransaction> = Vec::new();
+        let mut next_cursor = cursor.unwrap_or("").to_string();
+        let mut has_more = true;
+
+        while has_more {
+            let body = Body {
+                access_token,
+                cursor: if next_cursor.is_empty() { None } else { Some(&next_cursor) },
+            };
+
+            let page = self.client
+                .post(format!("{}/transactions/sync", self.base_url))
+                .json(&self.req(body))
+                .send()
+                .await
+                .context("Plaid transactions/sync request failed")?
+                .json::<TransactionsSyncPage>()
+                .await
+                .context("Failed to parse transactions/sync response")?;
+
+            has_more = page.has_more;
+            next_cursor = page.next_cursor;
+            all_added.extend(page.added);
+            all_modified.extend(page.modified);
+            all_removed.extend(page.removed);
+        }
+
+        Ok((all_added, all_modified, all_removed, next_cursor))
     }
 
     pub async fn get_institution_name(&self, access_token: &str) -> Result<String> {
