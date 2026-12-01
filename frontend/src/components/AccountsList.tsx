@@ -113,9 +113,11 @@ export default function AccountsList({ refreshKey, onEmpty, onHasAccounts }: Acc
   const bal = (a: Account) => parseFloat(String(a.balance_current ?? 0)) || 0;
 
   const checking = accounts.filter((a) => a.type === "depository" && a.subtype === "checking");
-  const savings = accounts.filter((a) => a.type === "depository" && a.subtype === "savings");
+  const savings = accounts.filter(
+    (a) => (a.type === "depository" && a.subtype === "savings") || a.subtype === "401k"
+  );
   const credit = accounts.filter((a) => a.type === "credit");
-  const investments = accounts.filter((a) => a.type === "investment");
+  const investments = accounts.filter((a) => a.type === "investment" && a.subtype !== "401k");
   const other = accounts.filter(
     (a) => a.type !== "depository" && a.type !== "credit" && a.type !== "investment"
   );
