@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current\n        FROM accounts a\n        JOIN plaid_items p ON a.item_id = p.item_id\n        ORDER BY a.created_at ASC\n        ",
+  "query": "\n        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current, a.excluded_from_net_worth\n        FROM accounts a\n        JOIN plaid_items p ON a.item_id = p.item_id\n        ORDER BY a.created_at ASC\n        ",
   "describe": {
     "columns": [
       {
@@ -37,6 +37,11 @@
         "ordinal": 6,
         "name": "balance_current",
         "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "excluded_from_net_worth",
+        "type_info": "Bool"
       }
     ],
     "parameters": {
@@ -49,8 +54,9 @@
       true,
       true,
       false,
-      true
+      true,
+      false
     ]
   },
-  "hash": "e1532ea9f7b90f601739e5ca68b832f69d946e8a7c6ceb0eb8120a413749b0c6"
+  "hash": "b2a6fa16983782b7e7caf272d5d10cbc4aaa559b039797a9dce260e06d509bc0"
 }

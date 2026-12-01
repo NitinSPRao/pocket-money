@@ -24,6 +24,7 @@ struct AccountRow {
     mask: Option<String>,
     institution_name: String,
     balance_current: Option<Decimal>,
+    excluded_from_net_worth: bool,
 }
 
 pub async fn list_accounts(
@@ -31,7 +32,7 @@ pub async fn list_accounts(
 ) -> AppResult<(StatusCode, Json<Value>)> {
     let rows = sqlx::query!(
         r#"
-        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current
+        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current, a.excluded_from_net_worth
         FROM accounts a
         JOIN plaid_items p ON a.item_id = p.item_id
         ORDER BY a.created_at ASC
@@ -50,6 +51,7 @@ pub async fn list_accounts(
             mask: r.mask,
             institution_name: r.institution_name,
             balance_current: r.balance_current,
+            excluded_from_net_worth: r.excluded_from_net_worth,
         })
         .collect();
 
