@@ -124,7 +124,7 @@ export default function AccountsList({ refreshKey, onEmpty, onHasAccounts }: Acc
   const savingsTotal = savings.reduce((s, a) => s + bal(a), 0);
   const creditTotal = credit.reduce((s, a) => s + bal(a), 0);
   const investmentsTotal = investments.reduce((s, a) => s + bal(a), 0);
-  const netCash = checkingTotal + savingsTotal - creditTotal;
+  const netCash = checkingTotal - creditTotal;
 
   return (
     <div className="w-full max-w-lg space-y-2">
