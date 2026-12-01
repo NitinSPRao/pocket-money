@@ -29,6 +29,11 @@ pub struct ExchangeTokenResponse {
 }
 
 #[derive(Deserialize, Serialize, Clone)]
+pub struct AccountBalances {
+    pub current: Option<f64>,
+}
+
+#[derive(Deserialize, Serialize, Clone)]
 pub struct PlaidAccount {
     pub account_id: String,
     pub name: String,
@@ -36,6 +41,7 @@ pub struct PlaidAccount {
     pub account_type: String,
     pub subtype: Option<String>,
     pub mask: Option<String>,
+    pub balances: Option<AccountBalances>,
 }
 
 #[derive(Deserialize)]

@@ -3,6 +3,7 @@ mod error;
 mod plaid;
 mod routes;
 mod state;
+mod sync;
 
 use anyhow::Context;
 use axum::{
@@ -55,6 +56,18 @@ async fn main() -> anyhow::Result<()> {
 
     let state = AppState { db, config: config.clone(), plaid };
 
+    {
+        let bg_state = state.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(tokio::time::Duration::from_secs(30 * 60)).await;
+                if let Err(e) = crate::sync::sync_all(&bg_state.db, &bg_state.plaid).await {
+                    tracing::error!("Background sync failed: {}", e);
+                }
+            }
+        });
+    }
+
     let mut origins = vec![
         "http://localhost:3000".parse::<axum::http::HeaderValue>()?,
     ];
@@ -72,6 +85,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/plaid/link-token", post(routes::plaid::create_link_token))
         .route("/plaid/exchange-token", post(routes::plaid::exchange_token))
         .route("/accounts", get(routes::accounts::list_accounts))
+        .route("/accounts/refresh-balances", post(routes::accounts::refresh_balances))
         .route("/transactions", get(routes::transactions::list_transactions))
         .route("/transactions/sync", post(routes::transactions::sync_transactions))
         .fallback(not_found)

@@ -11,6 +11,7 @@ interface Account {
   subtype: string | null;
   mask: string | null;
   institution_name: string;
+  balance_current: number | null;
 }
 
 interface AccountsListProps {
@@ -61,9 +62,16 @@ export default function AccountsList({ refreshKey, onEmpty, onHasAccounts }: Acc
               {account.institution_name} · {account.subtype ?? account.type}
             </p>
           </div>
-          {account.mask && (
-            <span className="text-sm tabular text-text-secondary">••{account.mask}</span>
-          )}
+          <div className="text-right">
+            {account.balance_current != null && (
+              <span className="text-sm tabular-nums font-medium text-text-primary">
+                {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(account.balance_current)}
+              </span>
+            )}
+            {account.mask && (
+              <p className="text-xs tabular-nums text-text-secondary">••{account.mask}</p>
+            )}
+          </div>
         </div>
       ))}
     </div>

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    UPDATE accounts\n                    SET balance_current = $1\n                    WHERE account_id = $2\n                    ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Numeric",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dc1bedb5d49053bc2c5b36bff2ee0acc85218d03bc32aab7d6dae5e2d4364b55"
+}
