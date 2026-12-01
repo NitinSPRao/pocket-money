@@ -1,6 +1,6 @@
-use axum::{extract::State, http::StatusCode, response::Json};
+use axum::{extract::{Query, State}, http::StatusCode, response::Json};
 use rust_decimal::Decimal;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::{error::AppResult, state::AppState};
@@ -35,9 +35,28 @@ struct TransactionRow {
     pending: bool,
 }
 
+#[derive(Deserialize)]
+pub struct PageParams {
+    #[serde(default = "default_limit")]
+    limit: i64,
+    #[serde(default)]
+    offset: i64,
+}
+
+fn default_limit() -> i64 { 20 }
+
 pub async fn list_transactions(
     State(state): State<AppState>,
+    Query(params): Query<PageParams>,
 ) -> AppResult<(StatusCode, Json<Value>)> {
+    let limit = params.limit.clamp(1, 100);
+    let offset = params.offset.max(0);
+
+    let total: i64 = sqlx::query_scalar!("SELECT COUNT(*) FROM transactions")
+        .fetch_one(&state.db)
+        .await?
+        .unwrap_or(0);
+
     let rows = sqlx::query!(
         r#"
         SELECT
@@ -54,7 +73,10 @@ pub async fn list_transactions(
         JOIN accounts a ON t.account_id = a.account_id
         JOIN plaid_items p ON a.item_id = p.item_id
         ORDER BY t.date DESC, t.created_at DESC
-        "#
+        LIMIT $1 OFFSET $2
+        "#,
+        limit,
+        offset,
     )
     .fetch_all(&state.db)
     .await?;
@@ -74,5 +96,10 @@ pub async fn list_transactions(
         })
         .collect();
 
-    Ok((StatusCode::OK, Json(json!({ "transactions": transactions }))))
+    Ok((StatusCode::OK, Json(json!({
+        "transactions": transactions,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }))))
 }

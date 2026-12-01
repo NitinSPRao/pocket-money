@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT\n            t.transaction_id,\n            t.account_id,\n            a.name AS account_name,\n            p.institution_name,\n            t.name,\n            t.amount,\n            t.date,\n            t.category,\n            t.pending\n        FROM transactions t\n        JOIN accounts a ON t.account_id = a.account_id\n        JOIN plaid_items p ON a.item_id = p.item_id\n        ORDER BY t.date DESC, t.created_at DESC\n        ",
+  "query": "\n        SELECT\n            t.transaction_id,\n            t.account_id,\n            a.name AS account_name,\n            p.institution_name,\n            t.name,\n            t.amount,\n            t.date,\n            t.category,\n            t.pending\n        FROM transactions t\n        JOIN accounts a ON t.account_id = a.account_id\n        JOIN plaid_items p ON a.item_id = p.item_id\n        ORDER BY t.date DESC, t.created_at DESC\n        LIMIT $1 OFFSET $2\n        ",
   "describe": {
     "columns": [
       {
@@ -50,7 +50,10 @@
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
     },
     "nullable": [
       false,
@@ -64,5 +67,5 @@
       false
     ]
   },
-  "hash": "74816868d954fc790ab74a6b38ec0553e5b779b4da5daa4d6a6ea7e6c69bb683"
+  "hash": "9991417859dffdcf3dba23040f2c6c44817234df6f696ecf1858b8f393683cb8"
 }
