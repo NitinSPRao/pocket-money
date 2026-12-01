@@ -1,0 +1,16 @@
+# Environment files - NEVER commit these
+.env
+.env.local
+.env.production
+backend/.env
+frontend/.env.local
+
+# Rust
+backend/target/
+
+# Node
+frontend/node_modules/
+frontend/.next/
+
+# OS
+.DS_Store
