@@ -6,13 +6,26 @@ import AccountsList from "@/components/AccountsList";
 import PlaidLink from "@/components/PlaidLink";
 import TransactionsList from "@/components/TransactionsList";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [hasAccounts, setHasAccounts] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
   const onEmpty = useCallback(() => setHasAccounts(false), []);
   const onHasAccounts = useCallback(() => setHasAccounts(true), []);
+
+  const sync = useCallback(async () => {
+    setSyncing(true);
+    try {
+      await fetch(`${API_URL}/accounts/refresh-balances`, { method: "POST" });
+      setRefreshKey((k) => k + 1);
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
 
   return (
     <main className="flex flex-1 flex-col items-center px-6 py-12 gap-8">
@@ -54,6 +67,16 @@ export default function Home() {
           </h2>
           <TransactionsList syncKey={refreshKey} />
         </div>
+      )}
+
+      {hasAccounts && (
+        <button
+          onClick={sync}
+          disabled={syncing}
+          className="text-xs text-text-secondary disabled:opacity-40 hover:text-text-primary transition-colors pb-4"
+        >
+          {syncing ? "Syncing…" : "Sync now"}
+        </button>
       )}
     </main>
   );
