@@ -1,5 +1,6 @@
 mod config;
 mod error;
+mod plaid;
 mod routes;
 mod state;
 
@@ -7,7 +8,7 @@ use anyhow::Context;
 use axum::{
     http::{Method, StatusCode},
     response::Json,
-    routing::get,
+    routing::{get, post},
     Router,
 };
 use serde_json::{json, Value};
@@ -19,7 +20,7 @@ use tower_http::{
 };
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
-use crate::{config::Config, state::AppState};
+use crate::{config::Config, plaid::PlaidClient, state::AppState};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -42,15 +43,35 @@ async fn main() -> anyhow::Result<()> {
 
     tracing::info!("Database pool connected");
 
-    let state = AppState { db, config: config.clone() };
+    let plaid = PlaidClient::new(
+        config.plaid_client_id.clone(),
+        if config.plaid_env == "production" {
+            config.plaid_production_secret.clone()
+        } else {
+            config.plaid_sandbox_secret.clone()
+        },
+        &config.plaid_env,
+    );
+
+    let state = AppState { db, config: config.clone(), plaid };
+
+    let mut origins = vec![
+        "http://localhost:3000".parse::<axum::http::HeaderValue>()?,
+    ];
+    if let Some(ref origin) = config.cors_origin {
+        origins.push(origin.parse::<axum::http::HeaderValue>()?);
+    }
 
     let cors = CorsLayer::new()
-        .allow_origin("http://localhost:3000".parse::<axum::http::HeaderValue>()?)
+        .allow_origin(origins)
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE, Method::OPTIONS])
         .allow_headers(Any);
 
     let app = Router::new()
         .route("/health", get(routes::health::health))
+        .route("/plaid/link-token", post(routes::plaid::create_link_token))
+        .route("/plaid/exchange-token", post(routes::plaid::exchange_token))
+        .route("/accounts", get(routes::accounts::list_accounts))
         .fallback(not_found)
         .layer(TraceLayer::new_for_http())
         .layer(cors)

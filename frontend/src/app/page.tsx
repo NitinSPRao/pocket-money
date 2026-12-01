@@ -1,21 +1,48 @@
+"use client";
+
 import Image from "next/image";
+import { useCallback, useState } from "react";
+import AccountsList from "@/components/AccountsList";
+import PlaidLink from "@/components/PlaidLink";
 
 export default function Home() {
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [hasAccounts, setHasAccounts] = useState(false);
+
+  const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
+  const onEmpty = useCallback(() => setHasAccounts(false), []);
+  const onHasAccounts = useCallback(() => setHasAccounts(true), []);
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
-      <Image
-        src="/logo.png"
-        alt="Pocket Money"
-        width={64}
-        height={64}
-        priority
-        className="rounded-xl"
-      />
-      <div className="text-center">
-        <h1 className="text-2xl font-black italic text-accent tracking-tight">
-          POCKET MONEY
-        </h1>
-        <p className="mt-1 text-sm text-text-secondary">Coming soon.</p>
+    <main className="flex flex-1 flex-col items-center px-6 py-12 gap-8">
+      {/* Header */}
+      <div className="flex items-center justify-between w-full max-w-lg">
+        <div className="flex items-center gap-3">
+          <Image src="/logo.png" alt="Pocket Money" width={32} height={32} className="rounded-md" priority />
+          <span className="text-lg font-black italic text-accent tracking-tight">POCKET MONEY</span>
+        </div>
+        {/* Single PlaidLink instance — always mounted, avoids double script load */}
+        <PlaidLink onSuccess={refresh} />
+      </div>
+
+      {/* Accounts section */}
+      <div className="w-full max-w-lg flex flex-col gap-4">
+        <h2 className="text-sm font-medium text-text-secondary uppercase tracking-widest">
+          Accounts
+        </h2>
+
+        <AccountsList
+          refreshKey={refreshKey}
+          onEmpty={onEmpty}
+          onHasAccounts={onHasAccounts}
+        />
+
+        {!hasAccounts && (
+          <div className="flex flex-col items-center gap-2 py-16 border border-dashed border-border rounded-lg">
+            <p className="text-sm text-text-secondary">No accounts linked yet.</p>
+            <p className="text-xs text-text-secondary">Use "Connect Account" above to get started.</p>
+          </div>
+        )}
       </div>
     </main>
   );

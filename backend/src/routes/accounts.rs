@@ -1,0 +1,45 @@
+use axum::{extract::State, http::StatusCode, response::Json};
+use serde::Serialize;
+use serde_json::{json, Value};
+
+use crate::{error::AppResult, state::AppState};
+
+#[derive(Serialize)]
+struct AccountRow {
+    account_id: String,
+    name: String,
+    #[serde(rename = "type")]
+    account_type: String,
+    subtype: Option<String>,
+    mask: Option<String>,
+    institution_name: String,
+}
+
+pub async fn list_accounts(
+    State(state): State<AppState>,
+) -> AppResult<(StatusCode, Json<Value>)> {
+    let rows = sqlx::query!(
+        r#"
+        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name
+        FROM accounts a
+        JOIN plaid_items p ON a.item_id = p.item_id
+        ORDER BY a.created_at ASC
+        "#
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    let accounts: Vec<AccountRow> = rows
+        .into_iter()
+        .map(|r| AccountRow {
+            account_id: r.account_id,
+            name: r.name,
+            account_type: r.r#type,
+            subtype: r.subtype,
+            mask: r.mask,
+            institution_name: r.institution_name,
+        })
+        .collect();
+
+    Ok((StatusCode::OK, Json(json!({ "accounts": accounts }))))
+}
