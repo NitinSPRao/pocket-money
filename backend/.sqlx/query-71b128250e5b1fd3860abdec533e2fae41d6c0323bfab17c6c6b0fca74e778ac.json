@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT SUM(balance_current) AS net_worth FROM accounts",
+  "query": "SELECT SUM(balance_current) AS net_worth FROM accounts WHERE excluded_from_net_worth = FALSE",
   "describe": {
     "columns": [
       {
@@ -16,5 +16,5 @@
       null
     ]
   },
-  "hash": "4668a3dde1c62e91e85fd1f640def44d6ca251be531878df292c65df71e9d0c4"
+  "hash": "71b128250e5b1fd3860abdec533e2fae41d6c0323bfab17c6c6b0fca74e778ac"
 }
