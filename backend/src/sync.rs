@@ -46,6 +46,10 @@ pub async fn sync_all(db: &PgPool, plaid: &PlaidClient) -> Result<SyncResult> {
             }
         }
 
+        // Trigger fresh pull from bank, then wait briefly for Plaid to process
+        let _ = plaid.transactions_refresh(&item.access_token).await;
+        tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
+
         // Sync transactions
         let cursor = item.transactions_cursor.as_deref();
         let (added, modified, removed, next_cursor) =

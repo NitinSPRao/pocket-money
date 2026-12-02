@@ -238,6 +238,26 @@ impl PlaidClient {
         Ok((all_added, all_modified, all_removed, next_cursor))
     }
 
+    pub async fn transactions_refresh(&self, access_token: &str) -> Result<()> {
+        #[derive(Serialize)]
+        struct Body<'a> { access_token: &'a str }
+
+        let resp = self.client
+            .post(format!("{}/transactions/refresh", self.base_url))
+            .json(&self.req(Body { access_token }))
+            .send()
+            .await
+            .context("Plaid transactions/refresh request failed")?;
+
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let body = resp.text().await.unwrap_or_default();
+            tracing::warn!("transactions/refresh returned {}: {}", status, body);
+        }
+
+        Ok(())
+    }
+
     pub async fn get_institution_name(&self, access_token: &str) -> Result<String> {
         #[derive(Serialize)]
         struct ItemBody<'a> { access_token: &'a str }
