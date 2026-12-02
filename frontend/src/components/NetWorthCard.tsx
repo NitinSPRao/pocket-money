@@ -16,7 +16,7 @@ export default function NetWorthCard({ syncKey }: NetWorthCardProps) {
     setLoading(true);
     fetch(`${API_URL}/spending/net-worth`)
       .then((r) => r.json())
-      .then((d) => setNetWorth(d.net_worth ?? null))
+      .then((d) => setNetWorth(d.net_worth != null ? parseFloat(String(d.net_worth)) : null))
       .finally(() => setLoading(false));
   }, [syncKey]);
 
@@ -31,7 +31,7 @@ export default function NetWorthCard({ syncKey }: NetWorthCardProps) {
       {loading ? (
         <div className="h-8 w-32 rounded bg-border animate-pulse" />
       ) : (
-        <p className="text-3xl font-black tabular-nums text-text-primary">{formatted}</p>
+        <p className="num text-3xl text-text-primary">{formatted}</p>
       )}
     </div>
   );

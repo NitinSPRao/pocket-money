@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "900"],
+  weight: ["300", "400", "500", "900"],
 });
 
 export const metadata: Metadata = {
@@ -22,6 +22,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
+      <head>
+        <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-bold-rounded/css/uicons-bold-rounded.css" />
+      </head>
       <body className="min-h-full flex flex-col bg-canvas text-text-primary">
         <SessionProvider>{children}</SessionProvider>
       </body>

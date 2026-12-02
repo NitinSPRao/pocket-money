@@ -27,3 +27,6 @@ body {
 
 /* Tabular figures for all numbers */
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* Thin numerals (Robinhood-style) */
+.num { font-weight: 300; font-variant-numeric: tabular-nums; }
