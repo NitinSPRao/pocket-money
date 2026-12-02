@@ -122,6 +122,37 @@ pub async fn get_trend(
     Ok((StatusCode::OK, Json(json!({ "months": months }))))
 }
 
+pub async fn get_daily_spend(
+    State(state): State<AppState>,
+    Query(params): Query<MonthParams>,
+) -> AppResult<(StatusCode, Json<Value>)> {
+    let now = chrono::Utc::now();
+    let year = params.year.unwrap_or_else(|| now.year());
+    let month = params.month.unwrap_or_else(|| now.month() as i32);
+
+    let rows = sqlx::query!(
+        r#"
+        SELECT date, SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS daily_spend
+        FROM transactions
+        WHERE pending = false
+          AND EXTRACT(YEAR FROM date) = $1
+          AND EXTRACT(MONTH FROM date) = $2
+        GROUP BY date ORDER BY date ASC
+        "#,
+        year as f64, month as f64,
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    let mut cumulative = Decimal::ZERO;
+    let days: Vec<Value> = rows.into_iter().map(|r| {
+        cumulative += r.daily_spend.unwrap_or(Decimal::ZERO);
+        json!({ "date": r.date.to_string(), "cumulative": cumulative })
+    }).collect();
+
+    Ok((StatusCode::OK, Json(json!({ "year": year, "month": month, "days": days }))))
+}
+
 pub async fn get_net_worth(
     State(state): State<AppState>,
 ) -> AppResult<(StatusCode, Json<Value>)> {

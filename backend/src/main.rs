@@ -90,6 +90,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/accounts/:id/hidden", post(routes::accounts::set_account_hidden))
         .route("/accounts/refresh-balances", post(routes::accounts::refresh_balances))
         .route("/spending/summary", get(routes::spending::get_summary))
+        .route("/spending/daily", get(routes::spending::get_daily_spend))
         .route("/spending/trend", get(routes::spending::get_trend))
         .route("/spending/net-worth", get(routes::spending::get_net_worth))
         .route("/spending/budgets", get(routes::spending::get_budgets))
