@@ -96,6 +96,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/spending/budgets", get(routes::spending::get_budgets))
         .route("/spending/budgets", post(routes::spending::set_budget))
         .route("/spending/recurring", get(routes::spending::get_recurring))
+        .route("/spending/recurring/dismiss", post(routes::spending::dismiss_recurring))
         .route("/transactions", get(routes::transactions::list_transactions))
         .route("/transactions/sync", post(routes::transactions::sync_transactions))
         .route("/transactions/{id}", axum::routing::patch(routes::transactions::update_transaction))

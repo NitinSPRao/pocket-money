@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            t.name,\n            COALESCE(t.category, 'Other') AS \"category!\",\n            COUNT(*)::int                  AS \"occurrence_count!\",\n            MAX(t.amount)                  AS last_amount,\n            MAX(t.date)                    AS last_date,\n            MIN(t.date)                    AS first_date\n        FROM transactions t\n        LEFT JOIN dismissed_recurring d ON d.name = t.name\n        WHERE t.amount > 0\n          AND COALESCE(t.category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')\n          AND d.name IS NULL\n        GROUP BY t.name, COALESCE(t.category, 'Other')\n        HAVING COUNT(*) >= 2\n        ORDER BY MAX(t.amount) DESC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "category!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "occurrence_count!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "last_amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "last_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "first_date",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "27369aac1aab1da0fed8d4045edb78282918f151aa83b4175222cc5e783bfc73"
+}

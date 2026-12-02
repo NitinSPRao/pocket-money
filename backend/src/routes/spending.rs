@@ -28,13 +28,13 @@ pub async fn get_summary(
     let rows = sqlx::query!(
         r#"
         SELECT
-            COALESCE(category, 'Other') AS "category!",
+            COALESCE(custom_category, category, 'Other') AS "category!",
             SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS spend,
             SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END) AS income
         FROM transactions
         WHERE EXTRACT(YEAR FROM date) = $1
           AND EXTRACT(MONTH FROM date) = $2
-        GROUP BY COALESCE(category, 'Other')
+        GROUP BY COALESCE(custom_category, category, 'Other')
         ORDER BY spend DESC
         "#,
         year as f64,
@@ -144,7 +144,7 @@ pub async fn get_daily_spend(
         FROM transactions
         WHERE EXTRACT(YEAR FROM date) = $1
           AND EXTRACT(MONTH FROM date) = $2
-          AND COALESCE(category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
+          AND COALESCE(custom_category, category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
         GROUP BY date ORDER BY date ASC
         "#,
         year as f64, month as f64,
@@ -167,18 +167,20 @@ pub async fn get_recurring(
     let rows = sqlx::query!(
         r#"
         SELECT
-            name,
-            COALESCE(category, 'Other') AS "category!",
-            COUNT(*)::int                AS "occurrence_count!",
-            MAX(amount)                  AS last_amount,
-            MAX(date)                    AS last_date,
-            MIN(date)                    AS first_date
-        FROM transactions
-        WHERE amount > 0
-          AND COALESCE(category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
-        GROUP BY name, COALESCE(category, 'Other')
+            t.name,
+            COALESCE(t.category, 'Other') AS "category!",
+            COUNT(*)::int                  AS "occurrence_count!",
+            MAX(t.amount)                  AS last_amount,
+            MAX(t.date)                    AS last_date,
+            MIN(t.date)                    AS first_date
+        FROM transactions t
+        LEFT JOIN dismissed_recurring d ON d.name = t.name
+        WHERE t.amount > 0
+          AND COALESCE(t.category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
+          AND d.name IS NULL
+        GROUP BY t.name, COALESCE(t.category, 'Other')
         HAVING COUNT(*) >= 2
-        ORDER BY MAX(amount) DESC
+        ORDER BY MAX(t.amount) DESC
         "#
     )
     .fetch_all(&state.db)
@@ -352,6 +354,25 @@ pub async fn set_budget(
         .execute(&state.db)
         .await?;
     }
+
+    Ok((StatusCode::OK, Json(json!({ "ok": true }))))
+}
+
+#[derive(Deserialize)]
+pub struct DismissRecurringBody {
+    name: String,
+}
+
+pub async fn dismiss_recurring(
+    State(state): State<AppState>,
+    Json(body): Json<DismissRecurringBody>,
+) -> AppResult<(StatusCode, Json<Value>)> {
+    sqlx::query!(
+        "INSERT INTO dismissed_recurring (name) VALUES ($1) ON CONFLICT (name) DO NOTHING",
+        body.name,
+    )
+    .execute(&state.db)
+    .await?;
 
     Ok((StatusCode::OK, Json(json!({ "ok": true }))))
 }

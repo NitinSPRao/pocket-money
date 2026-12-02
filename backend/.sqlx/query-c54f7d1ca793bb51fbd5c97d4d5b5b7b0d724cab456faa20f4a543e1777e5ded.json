@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE transactions\n        SET\n            custom_name     = COALESCE($2, custom_name),\n            custom_category = COALESCE($3, custom_category)\n        WHERE transaction_id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c54f7d1ca793bb51fbd5c97d4d5b5b7b0d724cab456faa20f4a543e1777e5ded"
+}

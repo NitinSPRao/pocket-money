@@ -58,13 +58,13 @@ function formatNext(iso: string): { label: string; overdue: boolean } {
   };
 }
 
-function RecurringRow({ item }: { item: RecurringItem }) {
+function RecurringRow({ item, onDismiss }: { item: RecurringItem; onDismiss: (name: string) => void }) {
   const amount = parseFloat(item.last_amount);
   const initials = item.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
   const next = formatNext(item.next_expected);
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3.5">
+    <div className="flex items-center gap-3 px-4 py-3.5 group">
       <div
         className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-white"
         style={{ background: avatarColor(item.name) }}
@@ -86,9 +86,18 @@ function RecurringRow({ item }: { item: RecurringItem }) {
         </span>
       </div>
 
-      <div className="text-right flex-shrink-0">
-        <p className="text-sm font-medium text-text-primary num">{fmt(amount)}</p>
-        <p className="text-[10px] text-text-secondary">{FREQ_LABEL[item.frequency]}</p>
+      <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="text-right">
+          <p className="text-sm font-medium text-text-primary num">{fmt(amount)}</p>
+          <p className="text-[10px] text-text-secondary">{FREQ_LABEL[item.frequency]}</p>
+        </div>
+        <button
+          onClick={() => onDismiss(item.name)}
+          aria-label="Remove from recurring"
+          className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-text-secondary hover:text-[#FF5C5C] transition-all"
+        >
+          <i className="fi fi-rr-cross-small text-base" style={{ lineHeight: 1 }} />
+        </button>
       </div>
     </div>
   );
@@ -108,6 +117,16 @@ export default function RecurringTab() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  async function dismiss(name: string) {
+    // Optimistic remove
+    setItems(prev => prev.filter(i => i.name !== name));
+    await fetch(`${API_URL}/spending/recurring/dismiss`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+  }
 
   if (loading) {
     return (
@@ -161,7 +180,7 @@ export default function RecurringTab() {
           </span>
           <div className="rounded-2xl bg-surface border border-border overflow-hidden divide-y divide-border/60">
             {group.rows.map((item, i) => (
-              <RecurringRow key={`${item.name}-${i}`} item={item} />
+              <RecurringRow key={`${item.name}-${i}`} item={item} onDismiss={dismiss} />
             ))}
           </div>
         </div>

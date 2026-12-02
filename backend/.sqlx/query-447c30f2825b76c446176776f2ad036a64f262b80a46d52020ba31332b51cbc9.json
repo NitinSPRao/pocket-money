@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            COALESCE(custom_category, category, 'Other') AS \"category!\",\n            SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS spend,\n            SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END) AS income\n        FROM transactions\n        WHERE EXTRACT(YEAR FROM date) = $1\n          AND EXTRACT(MONTH FROM date) = $2\n        GROUP BY COALESCE(custom_category, category, 'Other')\n        ORDER BY spend DESC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "category!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "spend",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 2,
+        "name": "income",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Numeric",
+        "Numeric"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "447c30f2825b76c446176776f2ad036a64f262b80a46d52020ba31332b51cbc9"
+}

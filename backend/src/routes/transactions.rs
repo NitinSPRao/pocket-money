@@ -64,10 +64,10 @@ pub async fn list_transactions(
             t.account_id,
             a.name AS account_name,
             p.institution_name,
-            t.name,
+            COALESCE(t.custom_name, t.name) AS "name!",
             t.amount,
             t.date,
-            t.category,
+            COALESCE(t.custom_category, t.category) AS category,
             t.pending
         FROM transactions t
         JOIN accounts a ON t.account_id = a.account_id
@@ -119,8 +119,8 @@ pub async fn update_transaction(
         r#"
         UPDATE transactions
         SET
-            name     = COALESCE($2, name),
-            category = COALESCE($3, category)
+            custom_name     = COALESCE($2, custom_name),
+            custom_category = COALESCE($3, custom_category)
         WHERE transaction_id = $1
         "#,
         transaction_id,
