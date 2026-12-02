@@ -5,7 +5,7 @@ export type Tab = "dashboard" | "recurring" | "spending" | "transactions" | "mor
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "dashboard",    label: "Dashboard",     icon: "fi-rr-apps" },
   { id: "recurring",   label: "Recurring",     icon: "fi-rr-calendar-clock" },
-  { id: "spending",    label: "Spending",      icon: "fi-rr-money-bill" },
+  { id: "spending",    label: "Spending",      icon: "fi-rr-chart-pie" },
   { id: "transactions",label: "Transactions",  icon: "fi-rr-search" },
   { id: "more",        label: "More",          icon: "fi-rr-menu-burger" },
 ];

@@ -88,13 +88,13 @@ export default function AccountSettings({ onClose, onChanged }: Props) {
                   <button
                     disabled={toggling === a.account_id}
                     onClick={() => toggle(a.account_id, !a.hidden)}
-                    className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 disabled:opacity-50 ${
+                    className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 overflow-hidden disabled:opacity-50 ${
                       a.hidden ? "bg-border" : "bg-accent"
                     }`}
                   >
                     <span
-                      className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                        a.hidden ? "translate-x-0.5" : "translate-x-5"
+                      className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${
+                        a.hidden ? "left-0.5" : "left-[22px]"
                       }`}
                     />
                   </button>
