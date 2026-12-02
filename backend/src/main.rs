@@ -87,7 +87,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/plaid/exchange-token", post(routes::plaid::exchange_token))
         .route("/accounts", get(routes::accounts::list_accounts))
         .route("/accounts/all", get(routes::accounts::list_all_accounts))
-        .route("/accounts/:id/hidden", post(routes::accounts::set_account_hidden))
+        .route("/accounts/{id}/hidden", post(routes::accounts::set_account_hidden))
         .route("/accounts/refresh-balances", post(routes::accounts::refresh_balances))
         .route("/spending/summary", get(routes::spending::get_summary))
         .route("/spending/daily", get(routes::spending::get_daily_spend))
