@@ -17,3 +17,7 @@ frontend/.next/
 
 # OS
 .DS_Store
+
+# Claude agent skills cache
+frontend/.agents/
+frontend/skills-lock.json
