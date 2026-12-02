@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import AccountsList from "@/components/AccountsList";
+import AccountSettings from "@/components/AccountSettings";
 import BudgetList from "@/components/BudgetList";
 import NetWorthCard from "@/components/NetWorthCard";
 import PlaidLink from "@/components/PlaidLink";
@@ -16,6 +17,7 @@ export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [hasAccounts, setHasAccounts] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
   const onEmpty = useCallback(() => setHasAccounts(false), []);
@@ -45,9 +47,16 @@ export default function Home() {
 
       {/* Accounts section */}
       <div className="w-full max-w-lg flex flex-col gap-4">
-        <h2 className="text-sm font-medium text-text-secondary uppercase tracking-widest">
-          Accounts
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-medium text-text-secondary uppercase tracking-widest">Accounts</h2>
+          <button
+            onClick={() => setShowSettings(true)}
+            className="text-text-secondary hover:text-text-primary transition-colors"
+            title="Account settings"
+          >
+            <i className="fi fi-rr-settings text-base" style={{ lineHeight: 1 }} />
+          </button>
+        </div>
 
         <AccountsList
           refreshKey={refreshKey}
@@ -92,6 +101,13 @@ export default function Home() {
         >
           {syncing ? "Syncing…" : "Sync now"}
         </button>
+      )}
+
+      {showSettings && (
+        <AccountSettings
+          onClose={() => setShowSettings(false)}
+          onChanged={refresh}
+        />
       )}
     </main>
   );
