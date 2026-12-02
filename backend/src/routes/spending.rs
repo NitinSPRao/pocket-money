@@ -5,6 +5,7 @@ use axum::{
 };
 use chrono::Datelike;
 use rust_decimal::Decimal;
+use rust_decimal::prelude::FromPrimitive;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -158,6 +159,94 @@ pub async fn get_daily_spend(
     }).collect();
 
     Ok((StatusCode::OK, Json(json!({ "year": year, "month": month, "days": days }))))
+}
+
+pub async fn get_recurring(
+    State(state): State<AppState>,
+) -> AppResult<(StatusCode, Json<Value>)> {
+    let rows = sqlx::query!(
+        r#"
+        SELECT
+            name,
+            COALESCE(category, 'Other') AS "category!",
+            COUNT(*)::int                AS "occurrence_count!",
+            MAX(amount)                  AS last_amount,
+            MAX(date)                    AS last_date,
+            MIN(date)                    AS first_date
+        FROM transactions
+        WHERE amount > 0
+          AND COALESCE(category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
+        GROUP BY name, COALESCE(category, 'Other')
+        HAVING COUNT(*) >= 2
+        ORDER BY MAX(amount) DESC
+        "#
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    #[derive(Serialize)]
+    struct RecurringItem {
+        name: String,
+        category: String,
+        last_amount: Decimal,
+        last_date: chrono::NaiveDate,
+        frequency: &'static str,
+        next_expected: chrono::NaiveDate,
+        monthly_equivalent: Decimal,
+        occurrence_count: i32,
+    }
+
+    let today = chrono::Utc::now().date_naive();
+
+    let mut items: Vec<RecurringItem> = rows.into_iter().filter_map(|r| {
+        let last_date  = r.last_date?;
+        let first_date = r.first_date?;
+        let last_amount = r.last_amount?;
+        let occ = r.occurrence_count;
+        if occ < 2 { return None; }
+
+        let span = (last_date - first_date).num_days() as f64;
+        let avg_gap = span / (occ - 1) as f64;
+
+        let (frequency, interval_days, monthly_factor): (&'static str, i64, f64) =
+            if        avg_gap >=   5.0 && avg_gap <=  10.0 { ("weekly",     7,   52.0 / 12.0) }
+            else if   avg_gap >=  11.0 && avg_gap <=  17.0 { ("biweekly",  14,   26.0 / 12.0) }
+            else if   avg_gap >=  25.0 && avg_gap <=  40.0 { ("monthly",   30,    1.0) }
+            else if   avg_gap >=  85.0 && avg_gap <= 100.0 { ("quarterly", 91,    1.0 / 3.0) }
+            else if   avg_gap >= 340.0 && avg_gap <= 395.0 { ("annual",   365,    1.0 / 12.0) }
+            else { return None; };
+
+        let next_expected = last_date + chrono::Duration::days(interval_days);
+
+        // Drop if overdue by more than one full interval (likely cancelled)
+        let overdue = (today - next_expected).num_days();
+        if overdue > interval_days { return None; }
+
+        let factor = rust_decimal::Decimal::from_f64_retain(monthly_factor)?;
+        let monthly_equivalent = last_amount * factor;
+
+        Some(RecurringItem {
+            name: r.name,
+            category: r.category,
+            last_amount,
+            last_date,
+            frequency,
+            next_expected,
+            monthly_equivalent,
+            occurrence_count: occ,
+        })
+    }).collect();
+
+    items.sort_by(|a, b| b.last_amount.cmp(&a.last_amount));
+
+    let total_monthly: Decimal = items.iter()
+        .map(|i| i.monthly_equivalent)
+        .fold(Decimal::ZERO, |a, b| a + b);
+
+    Ok((StatusCode::OK, Json(json!({
+        "items": items,
+        "total_monthly": total_monthly,
+    }))))
 }
 
 pub async fn get_net_worth(
