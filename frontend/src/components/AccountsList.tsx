@@ -136,9 +136,9 @@ export default function AccountsList({ refreshKey, onEmpty, onHasAccounts }: Acc
   if (accounts.length === 0) return null;
 
   const checking  = accounts.filter((a) => a.type === "depository" && a.subtype === "checking");
-  const savings   = accounts.filter((a) => (a.type === "depository" && a.subtype === "savings") || a.subtype === "401k");
+  const savings   = accounts.filter((a) => a.type === "depository" && a.subtype === "savings");
   const credit    = accounts.filter((a) => a.type === "credit");
-  const investments = accounts.filter((a) => a.type === "investment" && a.subtype !== "401k");
+  const investments = accounts.filter((a) => a.type === "investment");
   const other     = accounts.filter((a) => !checking.includes(a) && !savings.includes(a) && !credit.includes(a) && !investments.includes(a));
 
   const checkingTotal   = checking.reduce((s, a) => s + bal(a.balance_current), 0);

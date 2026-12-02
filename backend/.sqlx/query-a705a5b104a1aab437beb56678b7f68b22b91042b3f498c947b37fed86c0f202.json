@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current, a.excluded_from_net_worth\n        FROM accounts a\n        JOIN plaid_items p ON a.item_id = p.item_id\n        ORDER BY a.created_at ASC\n        ",
+  "query": "\n        SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current, a.excluded_from_net_worth\n        FROM accounts a\n        JOIN plaid_items p ON a.item_id = p.item_id\n        WHERE a.hidden = FALSE\n        ORDER BY a.created_at ASC\n        ",
   "describe": {
     "columns": [
       {
@@ -58,5 +58,5 @@
       false
     ]
   },
-  "hash": "b2a6fa16983782b7e7caf272d5d10cbc4aaa559b039797a9dce260e06d509bc0"
+  "hash": "a705a5b104a1aab437beb56678b7f68b22b91042b3f498c947b37fed86c0f202"
 }

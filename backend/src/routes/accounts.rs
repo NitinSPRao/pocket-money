@@ -35,6 +35,7 @@ pub async fn list_accounts(
         SELECT a.account_id, a.name, a.type, a.subtype, a.mask, p.institution_name, a.balance_current, a.excluded_from_net_worth
         FROM accounts a
         JOIN plaid_items p ON a.item_id = p.item_id
+        WHERE a.hidden = FALSE
         ORDER BY a.created_at ASC
         "#
     )
