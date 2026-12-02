@@ -148,12 +148,12 @@ export default function AccountsList({ refreshKey, onEmpty, onHasAccounts }: Acc
   const netCash         = checkingTotal - creditTotal;
 
   const rows = [
-    checking.length > 0 && { icon: "fi-br-bank", label: "Checking", total: checkingTotal, accounts: checking },
-    credit.length > 0   && { icon: "fi-br-credit-card", label: "Card Balance", total: creditTotal, accounts: credit, amountColor: "text-text-primary" },
-    (checking.length > 0 || credit.length > 0) && { icon: "fi-br-coins", label: "Net Cash", total: netCash, accounts: [], collapsible: false, amountColor: netCash >= 0 ? "text-[#CCFF00]" : "text-[#FF5C5C]", infoTip: "Checking minus credit card balances" },
-    savings.length > 0  && { icon: "fi-br-piggy-bank", label: "Savings", total: savingsTotal, accounts: savings },
-    investments.length > 0 && { icon: "fi-br-chart-mixed", label: "Investments", total: investTotal, accounts: investments },
-    other.length > 0    && { icon: "fi-br-wallet", label: "Other", total: other.reduce((s, a) => s + bal(a.balance_current), 0), accounts: other },
+    checking.length > 0 && { icon: "fi-rr-bank", label: "Checking", total: checkingTotal, accounts: checking },
+    credit.length > 0   && { icon: "fi-rr-credit-card", label: "Card Balance", total: creditTotal, accounts: credit, amountColor: "text-text-primary" },
+    (checking.length > 0 || credit.length > 0) && { icon: "fi-rr-coins", label: "Net Cash", total: netCash, accounts: [], collapsible: false, amountColor: netCash >= 0 ? "text-[#CCFF00]" : "text-[#FF5C5C]", infoTip: "Checking minus credit card balances" },
+    savings.length > 0  && { icon: "fi-rr-piggy-bank", label: "Savings", total: savingsTotal, accounts: savings },
+    investments.length > 0 && { icon: "fi-rr-chart-mixed", label: "Investments", total: investTotal, accounts: investments },
+    other.length > 0    && { icon: "fi-rr-wallet", label: "Other", total: other.reduce((s, a) => s + bal(a.balance_current), 0), accounts: other },
   ].filter(Boolean) as Array<{
     icon: string; label: string; total: number; accounts: Account[];
     collapsible?: boolean; amountColor?: string; infoTip?: string;
