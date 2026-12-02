@@ -167,7 +167,11 @@ pub async fn get_net_worth(
     State(state): State<AppState>,
 ) -> AppResult<(StatusCode, Json<Value>)> {
     let row = sqlx::query!(
-        "SELECT SUM(balance_current) AS net_worth FROM accounts WHERE excluded_from_net_worth = FALSE"
+        r#"SELECT SUM(
+            CASE WHEN type IN ('credit', 'loan') THEN -balance_current
+                 ELSE balance_current
+            END
+        ) AS net_worth FROM accounts WHERE excluded_from_net_worth = FALSE"#
     )
     .fetch_one(&state.db)
     .await?;

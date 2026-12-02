@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT SUM(\n            CASE WHEN type IN ('credit', 'loan') THEN -balance_current\n                 ELSE balance_current\n            END\n        ) AS net_worth FROM accounts WHERE excluded_from_net_worth = FALSE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "net_worth",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4b8387266d8389644b7f5c1128d300d318f9cb29a7e630a2975e16f84a23eee0"
+}
