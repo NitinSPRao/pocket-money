@@ -43,11 +43,19 @@ pub async fn get_summary(
     .fetch_all(&state.db)
     .await?;
 
+    const EXCLUDED_FROM_SPEND: &[&str] = &[
+        "LOAN_PAYMENTS",
+        "TRANSFER_OUT",
+        "TRANSFER_IN",
+    ];
+
     let spend_total: Decimal = rows.iter()
+        .filter(|r| !EXCLUDED_FROM_SPEND.contains(&r.category.as_str()))
         .filter_map(|r| r.spend)
         .fold(Decimal::ZERO, |a, b| a + b);
 
     let income_total: Decimal = rows.iter()
+        .filter(|r| r.category == "INCOME" || r.category == "TRANSFER_IN")
         .filter_map(|r| r.income)
         .fold(Decimal::ZERO, |a, b| a + b);
 
@@ -59,6 +67,7 @@ pub async fn get_summary(
     }
 
     let categories: Vec<CategoryRow> = rows.into_iter()
+        .filter(|r| !EXCLUDED_FROM_SPEND.contains(&r.category.as_str()))
         .filter_map(|r| {
             let total = r.spend?;
             if total == Decimal::ZERO {
@@ -137,6 +146,7 @@ pub async fn get_daily_spend(
         WHERE pending = false
           AND EXTRACT(YEAR FROM date) = $1
           AND EXTRACT(MONTH FROM date) = $2
+          AND COALESCE(category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
         GROUP BY date ORDER BY date ASC
         "#,
         year as f64, month as f64,
