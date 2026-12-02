@@ -31,8 +31,7 @@ pub async fn get_summary(
             SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS spend,
             SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END) AS income
         FROM transactions
-        WHERE pending = false
-          AND EXTRACT(YEAR FROM date) = $1
+        WHERE EXTRACT(YEAR FROM date) = $1
           AND EXTRACT(MONTH FROM date) = $2
         GROUP BY COALESCE(category, 'Other')
         ORDER BY spend DESC
@@ -104,8 +103,7 @@ pub async fn get_trend(
             SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS spend,
             SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END) AS income
         FROM transactions
-        WHERE pending = false
-          AND date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '6 months')
+        WHERE date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '6 months')
         GROUP BY 1, 2
         ORDER BY 1 ASC, 2 ASC
         "#
@@ -143,8 +141,7 @@ pub async fn get_daily_spend(
         r#"
         SELECT date, SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS daily_spend
         FROM transactions
-        WHERE pending = false
-          AND EXTRACT(YEAR FROM date) = $1
+        WHERE EXTRACT(YEAR FROM date) = $1
           AND EXTRACT(MONTH FROM date) = $2
           AND COALESCE(category, 'Other') NOT IN ('LOAN_PAYMENTS', 'TRANSFER_OUT', 'TRANSFER_IN')
         GROUP BY date ORDER BY date ASC
