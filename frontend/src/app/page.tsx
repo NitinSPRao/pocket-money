@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-canvas">
       <main className="mx-auto w-full max-w-[430px] pb-20 min-h-screen">
-        {tab === "dashboard"    && <DashboardTab syncKey={syncKey} onRefresh={refresh} />}
+        {tab === "dashboard"    && <DashboardTab syncKey={syncKey} onRefresh={refresh} onViewTransactions={() => setTab("transactions")} />}
         {tab === "recurring"   && <RecurringTab />}
         {tab === "spending"    && <SpendingTab syncKey={syncKey} />}
         {tab === "transactions"&& <TransactionsTab syncKey={syncKey} />}

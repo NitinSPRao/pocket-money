@@ -27,7 +27,7 @@
 
 ## 5. Environment variables
 
-- [ ] 5.1 Add to Vercel project environment variables (Production + Preview + Development): `AUTH_SECRET` (run `openssl rand -base64 32`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `ALLOWED_EMAIL=nitinsprao@gmail.com`, `API_SECRET` (same value set in fly.io), `BACKEND_URL=https://pocket-money-api.fly.dev` — also remove `NEXT_PUBLIC_API_URL`
+- [x] 5.1 Add to Vercel project environment variables (Production + Preview + Development): `AUTH_SECRET` (run `openssl rand -base64 32`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `ALLOWED_EMAIL=nitinsprao@gmail.com`, `API_SECRET` (same value set in fly.io), `BACKEND_URL=https://pocket-money-api.fly.dev` — also remove `NEXT_PUBLIC_API_URL`
 - [x] 5.2 Add to `frontend/.env.local` for local dev: `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `ALLOWED_EMAIL=nitinsprao@gmail.com`, `API_SECRET`, `BACKEND_URL=http://localhost:8080`
 - [x] 5.3 Add `API_SECRET` to `backend/.env` for local dev
 

@@ -1,4 +1,4 @@
-use axum::{extract::{Query, State}, http::StatusCode, response::Json};
+use axum::{extract::{Path, Query, State}, http::StatusCode, response::Json};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -102,4 +102,33 @@ pub async fn list_transactions(
         "limit": limit,
         "offset": offset,
     }))))
+}
+
+#[derive(Deserialize)]
+pub struct UpdateTransactionBody {
+    name: Option<String>,
+    category: Option<String>,
+}
+
+pub async fn update_transaction(
+    State(state): State<AppState>,
+    Path(transaction_id): Path<String>,
+    Json(body): Json<UpdateTransactionBody>,
+) -> AppResult<(StatusCode, Json<Value>)> {
+    sqlx::query!(
+        r#"
+        UPDATE transactions
+        SET
+            name     = COALESCE($2, name),
+            category = COALESCE($3, category)
+        WHERE transaction_id = $1
+        "#,
+        transaction_id,
+        body.name,
+        body.category,
+    )
+    .execute(&state.db)
+    .await?;
+
+    Ok((StatusCode::OK, Json(json!({ "ok": true }))))
 }

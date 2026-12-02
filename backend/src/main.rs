@@ -97,6 +97,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/spending/budgets", post(routes::spending::set_budget))
         .route("/transactions", get(routes::transactions::list_transactions))
         .route("/transactions/sync", post(routes::transactions::sync_transactions))
+        .route("/transactions/{id}", axum::routing::patch(routes::transactions::update_transaction))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), validate_api_secret));
 
     let app = Router::new()

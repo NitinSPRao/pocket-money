@@ -3,16 +3,19 @@
 import { useCallback, useState } from "react";
 import AccountsList from "./AccountsList";
 import AccountSettings from "./AccountSettings";
+import CurrentSpendCard from "./CurrentSpendCard";
 import NetWorthCard from "./NetWorthCard";
 import PlaidLink from "./PlaidLink";
+import RecentTransactionsCard from "./RecentTransactionsCard";
 import Image from "next/image";
 
 interface Props {
   syncKey: number;
   onRefresh: () => void;
+  onViewTransactions: () => void;
 }
 
-export default function DashboardTab({ syncKey, onRefresh }: Props) {
+export default function DashboardTab({ syncKey, onRefresh, onViewTransactions }: Props) {
   const [hasAccounts, setHasAccounts] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const onEmpty = useCallback(() => setHasAccounts(false), []);
@@ -31,6 +34,9 @@ export default function DashboardTab({ syncKey, onRefresh }: Props) {
 
       {/* Net Worth */}
       {hasAccounts && <NetWorthCard syncKey={syncKey} />}
+
+      {/* Current Spend */}
+      {hasAccounts && <CurrentSpendCard syncKey={syncKey} />}
 
       {/* Accounts */}
       <div className="flex flex-col gap-3">
@@ -53,6 +59,14 @@ export default function DashboardTab({ syncKey, onRefresh }: Props) {
           </div>
         )}
       </div>
+
+      {/* Recent Transactions */}
+      {hasAccounts && (
+        <div className="flex flex-col gap-3">
+          <span className="text-xs font-semibold text-text-secondary uppercase tracking-widest">Recent</span>
+          <RecentTransactionsCard syncKey={syncKey} onViewAll={onViewTransactions} />
+        </div>
+      )}
 
       {showSettings && (
         <AccountSettings onClose={() => setShowSettings(false)} onChanged={onRefresh} />
